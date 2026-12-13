@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaseen Service Center | Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+header{background:#1c1c1c;padding:20px;border-bottom:2px solid #f47b20}
+header h2{margin:0;color:#f47b20}
+header p{color:#aaa;margin:7px 0 0}
+main{padding:18px;max-width:1100px;margin:auto}
+h3{color:#f47b20}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#222;padding:18px;border-radius:12px;border:1px solid #333}
+.card small{color:#aaa}
+.card strong{display:block;font-size:27px;margin-top:10px}
+input,select{background:#222;color:white;border:1px solid #444;padding:13px;border-radius:8px;width:100%;margin:8px 0}
+button{background:#f47b20;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold}
+.booking{background:#202020;border:1px solid #333;border-radius:10px;padding:15px;margin:12px 0}
+.booking p{color:#ccc;line-height:1.5}
+.status{color:#ffad55;font-weight:bold}
+.note{color:#aaa;font-size:13px;line-height:1.5}
+@media(max-width:600px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>YASEEN SERVICE CENTER</h2>
+<p>Owner Admin Dashboard</p>
+</header>
+
+<main>
+<h3>Dashboard Overview</h3>
+
+<div class="cards">
+<div class="card">
+<small>Total Bookings</small>
+<strong id="total">—</strong>
+</div>
+<div class="card">
+<small>Rajampeta</small>
+<strong id="raj">—</strong>
+</div>
+<div class="card">
+<small>Nandulur</small>
+<strong id="nand">—</strong>
+</div>
+</div>
+
+<h3>Manage Bookings</h3>
+
+<input id="search" placeholder="Search customer or booking ID">
+
+<select id="branch">
+<option value="">All Branches</option>
+<option>Rajampeta</option>
+<option>Nandulur</option>
+</select>
+
+<div id="bookings">
+<p class="note">Connecting to Firebase...</p>
+</div>
+
+<p class="note">
+Security: This dashboard is a display prototype.
+Firebase booking records are not publicly readable.
+Secure owner authentication and access rules must be configured before live booking data can be displayed.
+</p>
+</main>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+getFirestore, collection, getDocs
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBiB8u4w9TwOhzrr5DTvh3FLobxTOCNw0",
+authDomain: "yaseen-service-center.firebaseapp.com",
+projectId: "yaseen-service-center",
+storageBucket: "yaseen-service-center.firebasestorage.app",
+messagingSenderId: "388916279015",
+appId: "1:388916279015:web:70ee20afd24fa6cf119442",
+measurementId: "G-D7H1V633G7"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const list = document.getElementById("bookings");
+let allBookings = [];
+
+function showBookings(){
+const term = document.getElementById("search").value.toLowerCase();
+const branch = document.getElementById("branch").value;
+
+const filtered = allBookings.filter(b =>
+(b.name || "").toLowerCase().includes(term) ||
+(b.bookingId || "").toLowerCase().includes(term)
+).filter(b => !branch || b.branch === branch);
+
+list.innerHTML = "";
+
+if(!filtered.length){
+list.textContent = "No bookings found.";
+return;
+}
+
+filtered.forEach(b => {
+const box = document.createElement("div");
+box.className = "booking";
+
+const title = document.createElement("strong");
+title.textContent = (b.name || "Customer") + " — " + (b.bookingId || "");
+
+const details = document.createElement("p");
+details.textContent =
+"Phone: " + (b.phone || "") +
+" | Branch: " + (b.branch || "") +
+" | Appliance: " + (b.appliance || "") +
+" | Visit: " + (b.visit || "") +
+" | Date: " + (b.date || "");
+
+const problem = document.createElement("p");
+problem.textContent = "Problem: " + (b.problem || "");
+
+const status = document.createElement("p");
+status.className = "status";
+status.textContent = "Status: " + (b.status || "Booking Received");
+
+box.append(title, details, problem, status);
+list.appendChild(box);
+});
+}
+
+async function loadBookings(){
+try{
+const snapshot = await getDocs(collection(db,"bookings"));
+allBookings = snapshot.docs.map(doc => doc.data());
+
+document.getElementById("total").textContent = allBookings.length;
+document.getElementById("raj").textContent =
+allBookings.filter(b => b.branch === "Rajampeta").length;
+document.getElementById("nand").textContent =
+allBookings.filter(b => b.branch === "Nandulur").length;
+
+showBookings();
+}catch(error){
+list.textContent =
+"Cannot load bookings. Secure authentication and database permissions are required.";
+console.error(error);
+}
+}
+
+document.getElementById("search").addEventListener("input",showBookings);
+document.getElementById("branch").addEventListener("change",showBookings);
+
+loadBookings();
+</script>
+</body>
+</html>
