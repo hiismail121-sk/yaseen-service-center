@@ -3,165 +3,213 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yaseen Service Center | Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSC Admin Dashboard</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
-header{background:#1c1c1c;padding:20px;border-bottom:2px solid #f47b20}
-header h2{margin:0;color:#f47b20}
-header p{color:#aaa;margin:7px 0 0}
-main{padding:18px;max-width:1100px;margin:auto}
-h3{color:#f47b20}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.card{background:#222;padding:18px;border-radius:12px;border:1px solid #333}
-.card small{color:#aaa}
-.card strong{display:block;font-size:27px;margin-top:10px}
-input,select{background:#222;color:white;border:1px solid #444;padding:13px;border-radius:8px;width:100%;margin:8px 0}
-button{background:#f47b20;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold}
-.booking{background:#202020;border:1px solid #333;border-radius:10px;padding:15px;margin:12px 0}
-.booking p{color:#ccc;line-height:1.5}
-.status{color:#ffad55;font-weight:bold}
-.note{color:#aaa;font-size:13px;line-height:1.5}
-@media(max-width:600px){.cards{grid-template-columns:1fr}}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{color:#f47b20;font-size:23px}
+.panel{background:#202020;padding:18px;border-radius:12px;margin:16px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:7px;font-size:15px}
+input,select{background:#333;color:white}
+button{background:#f47b20;color:#111;font-weight:bold;cursor:pointer}
+.logout{width:auto;padding:10px 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#292929;padding:15px;border-radius:10px;text-align:center}
+.stat strong{display:block;color:#f47b20;font-size:25px;margin-top:8px}
+.booking{background:#292929;padding:15px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.booking h3{color:#f47b20;margin-top:0}
+.small{color:#bbb;font-size:13px}
+#dashboard,#login{display:none}
+#error{color:#ff7777}
+@media(max-width:500px){.stats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <header>
-<h2>YASEEN SERVICE CENTER</h2>
-<p>Owner Admin Dashboard</p>
+  <h1>YASEEN SERVICE CENTER</h1>
+  <button class="logout" id="logout" style="display:none">Logout</button>
 </header>
 
-<main>
-<h3>Dashboard Overview</h3>
+<section id="login" class="panel">
+  <h2>Owner Login</h2>
+  <p class="small">Sign in with your registered owner account.</p>
+  <input id="email" type="email" placeholder="Owner email">
+  <input id="password" type="password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <p id="error"></p>
+</section>
 
-<div class="cards">
-<div class="card">
-<small>Total Bookings</small>
-<strong id="total">—</strong>
-</div>
-<div class="card">
-<small>Rajampeta</small>
-<strong id="raj">—</strong>
-</div>
-<div class="card">
-<small>Nandulur</small>
-<strong id="nand">—</strong>
-</div>
-</div>
+<section id="dashboard">
+  <h2>Admin Dashboard</h2>
 
-<h3>Manage Bookings</h3>
+  <div class="stats">
+    <div class="stat">Total Bookings<strong id="total">0</strong></div>
+    <div class="stat">Rajampeta<strong id="raj">0</strong></div>
+    <div class="stat">Nandulur<strong id="nand">0</strong></div>
+  </div>
 
-<input id="search" placeholder="Search customer or booking ID">
-
-<select id="branch">
-<option value="">All Branches</option>
-<option>Rajampeta</option>
-<option>Nandulur</option>
-</select>
-
-<div id="bookings">
-<p class="note">Connecting to Firebase...</p>
-</div>
-
-<p class="note">
-Security: This dashboard is a display prototype.
-Firebase booking records are not publicly readable.
-Secure owner authentication and access rules must be configured before live booking data can be displayed.
-</p>
-</main>
+  <div class="panel">
+    <h3>Manage Bookings</h3>
+    <input id="search" placeholder="Search customer or booking ID">
+    <select id="branch">
+      <option value="All">All Branches</option>
+      <option value="Rajampeta">Rajampeta</option>
+      <option value="Nandulur">Nandulur</option>
+    </select>
+    <button id="refresh">Refresh Bookings</button>
+    <p id="message" class="small"></p>
+    <div id="records"></div>
+  </div>
+</section>
 
 <script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-getFirestore, collection, getDocs
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey: "AIzaSyBiB8u4w9TwOhzrr5DTvh3FLobxTOCNw0",
-authDomain: "yaseen-service-center.firebaseapp.com",
-projectId: "yaseen-service-center",
-storageBucket: "yaseen-service-center.firebasestorage.app",
-messagingSenderId: "388916279015",
-appId: "1:388916279015:web:70ee20afd24fa6cf119442",
-measurementId: "G-D7H1V633G7"
+  apiKey: "AIzaSyBiB8u4w9TwOhzrr5DTvh3FLobxTOCNw0",
+  authDomain: "yaseen-service-center.firebaseapp.com",
+  projectId: "yaseen-service-center",
+  storageBucket: "yaseen-service-center.firebasestorage.app",
+  messagingSenderId: "388916279015",
+  appId: "1:388916279015:web:70ee20afd24fa6cf119442",
+  measurementId: "G-D7H1V633G7"
 };
 
+const OWNER_UID = "wAJhl1nRbYVYuYVhIQ3jSoCdVkR2";
+
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
 
-const list = document.getElementById("bookings");
-let allBookings = [];
+const $ = id => document.getElementById(id);
+let bookings = [];
 
-function showBookings(){
-const term = document.getElementById("search").value.toLowerCase();
-const branch = document.getElementById("branch").value;
-
-const filtered = allBookings.filter(b =>
-(b.name || "").toLowerCase().includes(term) ||
-(b.bookingId || "").toLowerCase().includes(term)
-).filter(b => !branch || b.branch === branch);
-
-list.innerHTML = "";
-
-if(!filtered.length){
-list.textContent = "No bookings found.";
-return;
+function showError(message) {
+  $("error").textContent = message;
 }
 
-filtered.forEach(b => {
-const box = document.createElement("div");
-box.className = "booking";
+$("loginBtn").addEventListener("click", async () => {
+  showError("");
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-const title = document.createElement("strong");
-title.textContent = (b.name || "Customer") + " — " + (b.bookingId || "");
+  if (!email || !password) {
+    showError("Enter your email and password.");
+    return;
+  }
 
-const details = document.createElement("p");
-details.textContent =
-"Phone: " + (b.phone || "") +
-" | Branch: " + (b.branch || "") +
-" | Appliance: " + (b.appliance || "") +
-" | Visit: " + (b.visit || "") +
-" | Date: " + (b.date || "");
-
-const problem = document.createElement("p");
-problem.textContent = "Problem: " + (b.problem || "");
-
-const status = document.createElement("p");
-status.className = "status";
-status.textContent = "Status: " + (b.status || "Booking Received");
-
-box.append(title, details, problem, status);
-list.appendChild(box);
+  $("loginBtn").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    showError("Login failed. Check your email and password.");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
 });
+
+$("logout").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  $("login").style.display = "none";
+  $("dashboard").style.display = "none";
+  $("logout").style.display = "none";
+
+  if (!user) {
+    $("login").style.display = "block";
+    return;
+  }
+
+  if (user.uid !== OWNER_UID) {
+    showError("This account is not authorised as the owner.");
+    await signOut(auth);
+    $("login").style.display = "block";
+    return;
+  }
+
+  $("dashboard").style.display = "block";
+  $("logout").style.display = "block";
+  await loadBookings();
+});
+
+async function loadBookings() {
+  $("message").textContent = "Loading bookings...";
+  try {
+    const snapshot = await getDocs(collection(db, "bookings"));
+    bookings = snapshot.docs.map(doc => doc.data());
+
+    $("total").textContent = bookings.length;
+    $("raj").textContent =
+      bookings.filter(b => b.branch === "Rajampeta").length;
+    $("nand").textContent =
+      bookings.filter(b => b.branch === "Nandulur").length;
+
+    $("message").textContent = "Bookings loaded successfully.";
+    renderBookings();
+  } catch (error) {
+    $("message").textContent =
+      "Could not load bookings. Check Firestore security rules.";
+    console.error(error);
+  }
 }
 
-async function loadBookings(){
-try{
-const snapshot = await getDocs(collection(db,"bookings"));
-allBookings = snapshot.docs.map(doc => doc.data());
-
-document.getElementById("total").textContent = allBookings.length;
-document.getElementById("raj").textContent =
-allBookings.filter(b => b.branch === "Rajampeta").length;
-document.getElementById("nand").textContent =
-allBookings.filter(b => b.branch === "Nandulur").length;
-
-showBookings();
-}catch(error){
-list.textContent =
-"Cannot load bookings. Secure authentication and database permissions are required.";
-console.error(error);
-}
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[char]);
 }
 
-document.getElementById("search").addEventListener("input",showBookings);
-document.getElementById("branch").addEventListener("change",showBookings);
+function renderBookings() {
+  const term = $("search").value.toLowerCase().trim();
+  const branch = $("branch").value;
 
-loadBookings();
+  const filtered = bookings.filter(b => {
+    const matchesBranch = branch === "All" || b.branch === branch;
+    const matchesSearch =
+      String(b.name || "").toLowerCase().includes(term) ||
+      String(b.bookingId || "").toLowerCase().includes(term);
+    return matchesBranch && matchesSearch;
+  });
+
+  $("records").innerHTML = filtered.length
+    ? filtered.map(b => `
+      <article class="booking">
+        <h3>${safe(b.name)}</h3>
+        <p><b>Booking ID:</b> ${safe(b.bookingId)}</p>
+        <p><b>Phone:</b> ${safe(b.phone)}</p>
+        <p><b>Branch:</b> ${safe(b.branch)}</p>
+        <p><b>Appliance:</b> ${safe(b.appliance)}</p>
+        <p><b>Visit:</b> ${safe(b.visit)}</p>
+        <p><b>Address:</b> ${safe(b.address)}</p>
+        <p><b>Date:</b> ${safe(b.date)}</p>
+        <p><b>Problem:</b> ${safe(b.problem)}</p>
+        <p><b>Status:</b> ${safe(b.status)}</p>
+      </article>
+    `).join("")
+    : "<p>No matching bookings found.</p>";
+}
+
+$("search").addEventListener("input", renderBookings);
+$("branch").addEventListener("change", renderBookings);
+$("refresh").addEventListener("click", loadBookings);
 </script>
 </body>
 </html>
