@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171717">
+<title>Yaseen Service Center | Appliance Repair</title>
+<style>
+:root{--bg:#111;--panel:#1c1c1c;--panel2:#252525;--orange:#f47b20;--text:#f7f7f7;--muted:#b8b8b8;--line:#373737;--green:#2c9b62}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#101010;color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:#151515ed;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.4px}.logo{width:43px;height:43px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:23px}.brand small{display:block;color:var(--orange);font-size:10px;letter-spacing:1.3px}.navlinks{display:flex;gap:22px;color:#ddd;font-size:14px}.navlinks a:hover{color:var(--orange)}.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:12px 17px;background:var(--orange);color:#171717;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#303030;color:#fff;border:1px solid #484848}.btn.small{padding:9px 12px;font-size:13px}
+.hero{padding:76px 0 64px;background:radial-gradient(ellipse at 85% 10%,#71350f66,transparent 38%),linear-gradient(135deg,#171717,#101010)}.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center}.eyebrow{color:var(--orange);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.04;margin:14px 0}.hero p{color:#c8c8c8;font-size:17px;max-width:590px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.hero-art{min-height:290px;border:1px solid #444;border-radius:24px;background:linear-gradient(145deg,#292929,#191919);display:grid;place-items:center;text-align:center;padding:28px}.tool-icon{font-size:90px;filter:drop-shadow(0 10px 20px #000)}.hero-art strong{display:block;font-size:21px;margin-top:8px}.hero-art span{color:var(--muted);font-size:13px}
+section{padding:65px 0}.section-head{text-align:center;margin:0 auto 32px;max-width:680px}.section-head h2{font-size:clamp(27px,4vw,38px);margin:7px 0}.section-head p{color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.service{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:21px;min-height:145px}.service .emoji{font-size:32px}.service h3{margin:10px 0 3px;font-size:16px}.service p{color:var(--muted);font-size:13px;margin:0}
+.branches{background:#171717}.branch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.branch{background:var(--panel2);border:1px solid var(--line);border-radius:17px;padding:24px}.branch h3{margin:0 0 5px;font-size:22px}.branch p{color:var(--muted);margin:0 0 18px}
+.booking-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:22px;align-items:start}.side-note{background:linear-gradient(145deg,#38200f,#1c1c1c);border:1px solid #68401f;border-radius:17px;padding:24px}.side-note h3{font-size:23px;margin:8px 0}.side-note p,.side-note li{color:#d1c2b6;font-size:14px}.side-note ul{padding-left:19px}
+form,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:24px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#e7e7e7}input,select,textarea{width:100%;border:1px solid #484848;background:#111;color:#fff;border-radius:9px;padding:12px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--orange)}textarea{min-height:90px;resize:vertical}.hint{font-size:12px;color:var(--muted)}.radio-row{display:flex;gap:16px;flex-wrap:wrap}.radio-row label{font-weight:500;display:flex;align-items:center;gap:7px}.radio-row input{width:auto;accent-color:var(--orange)}.hidden{display:none!important}
+.notice{background:#2b2118;border:1px solid #65401f;border-radius:10px;padding:12px;color:#e9c9aa;font-size:12px;margin:15px 0}
+.lookup{background:#171717}.lookup-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.result{margin-top:15px;padding:15px;border-radius:12px;background:#111;border:1px solid var(--line)}.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#263d30;color:#9de0b8;font-size:12px;font-weight:700}.danger{background:#4a2525;color:#ffc0c0}.footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px}.footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f4f4f4;color:#111;padding:12px 18px;border-radius:10px;box-shadow:0 8px 30px #0008;z-index:30;display:none;max-width:90%;font-size:14px}
+@media(max-width:800px){.navlinks{display:none}.hero-grid,.booking-layout{grid-template-columns:1fr}.hero{padding:55px 0}.hero-art{min-height:210px}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.form-grid,.branch-grid,.lookup-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero h1{font-size:42px}.hero-art{min-height:180px}.tool-icon{font-size:65px}form,.panel{padding:17px}.cards{gap:10px}.service{padding:15px;min-height:135px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#home"><span class="logo">🔧</span><span>YASEEN SERVICE CENTER<small>YOUR APPLIANCES. OUR RESPONSIBILITY.</small></span></a>
+  <nav class="navlinks"><a href="#services">Services</a><a href="#branches">Branches</a><a href="#booking">Book a Repair</a><a href="#tracking">Track Booking</a></nav>
+  <a class="btn small" href="#booking">Book Service</a>
+</div></header>
+<main>
+<section class="hero" id="home"><div class="wrap hero-grid">
+  <div><div class="eyebrow">Reliable home appliance care</div><h1>Appliance trouble?<br><span style="color:var(--orange)">We're here to help.</span></h1>
+  <p>Repair support for your everyday home appliances. Choose a home visit or bring your appliance to one of our branches.</p>
+  <div class="hero-actions"><a class="btn" href="#booking">Book a Repair</a><a class="btn secondary" href="#services">Explore Services</a></div></div>
+  <div class="hero-art"><div><div class="tool-icon">🛠️</div><strong>Professional Appliance Service</strong><span>Rajampeta · Nandulur</span></div></div>
+</div></section>
+
+<section id="services"><div class="wrap"><div class="section-head"><div class="eyebrow">What we repair</div><h2>Our Repair Services</h2><p>Select your appliance when making a booking. If it isn't listed, choose Other Appliances.</p></div>
+<div class="cards">
+  <article class="service"><div class="emoji">❄️</div><h3>AC Repair</h3><p>Air conditioner service and repair.</p></article>
+  <article class="service"><div class="emoji">🧺</div><h3>Washing Machine</h3><p>Washing machine troubleshooting.</p></article>
+  <article class="service"><div class="emoji">🧊</div><h3>Refrigerator</h3><p>Fridge service and repair.</p></article>
+  <article class="service"><div class="emoji">♨️</div><h3>Microwave Oven</h3><p>Microwave oven repair.</p></article>
+  <article class="service"><div class="emoji">📺</div><h3>TV Repair</h3><p>Television service and repair.</p></article>
+  <article class="service"><div class="emoji">🚿</div><h3>Geyser Repair</h3><p>Water heater service and repair.</p></article>
+  <article class="service"><div class="emoji">💧</div><h3>Water Purifier</h3><p>Water purifier service.</p></article>
+  <article class="service"><div class="emoji">🍃</div><h3>Kitchen Chimney</h3><p>Kitchen chimney service.</p></article>
+  <article class="service"><div class="emoji">➕</div><h3>Other Appliances</h3><p>Tell us which appliance needs attention.</p></article>
+</div></div></section>
+
+<section class="branches" id="branches"><div class="wrap"><div class="section-head"><div class="eyebrow">Find our branches</div><h2>Visit Your Nearest Branch</h2><p>Choose a branch when booking. Use the directions links to open Google Maps.</p></div>
+<div class="branch-grid">
+  <article class="branch"><div class="eyebrow">Branch 01</div><h3>Rajampeta</h3><p>Yaseen Service Center – Rajampeta branch</p><a class="btn" href="https://maps.app.goo.gl/xfVjdme5vYLMYYfA8" target="_blank" rel="noopener">📍 Get Directions</a></article>
+  <article class="branch"><div class="eyebrow">Branch 02</div><h3>Nandulur</h3><p>Yaseen Service Center – Nandulur branch</p><a class="btn" href="https://maps.app.goo.gl/QxJrvdPuhGtyasVRA" target="_blank" rel="noopener">📍 Get Directions</a></article>
+</div></div></section>
+
+<section id="booking"><div class="wrap"><div class="section-head"><div class="eyebrow">Quick and simple</div><h2>Book a Repair</h2><p>No customer account required. Share your details and preferred service date.</p></div>
+<div class="booking-layout">
+  <aside class="side-note"><div class="eyebrow">How it works</div><h3>Get your appliance checked.</h3><p>Submit a request and our team can contact you to confirm availability and the visit.</p><ul><li>Choose your branch</li><li>Select an appliance</li><li>Choose home or shop service</li><li>Keep your booking reference</li></ul><p><strong>Call:</strong><br><a href="tel:7993002838">7993002838</a><br><a href="tel:7288836319">7288836319</a></p></aside>
+  <form id="bookingForm"><div class="form-grid">
+    <div class="field"><label for="customer">Customer name *</label><input id="customer" required placeholder="Enter your full name"></div>
+    <div class="field"><label for="phone">Mobile number *</label><input id="phone" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"><span class="hint">Enter a valid Indian mobile number.</span></div>
+    <div class="field"><label for="branch">Select branch *</label><select id="branch" required><option value="">Choose branch</option><option>Rajampeta</option><option>Nandulur</option></select></div>
+    <div class="field"><label for="appliance">Appliance *</label><select id="appliance" required><option value="">Choose appliance</option><option>AC Repair</option><option>Washing Machine Repair</option><option>Refrigerator Repair</option><option>Microwave Oven Repair</option><option>TV Repair</option><option>Geyser Repair</option><option>Water Purifier Repair</option><option>Kitchen Chimney Repair</option><option>Other Appliances</option></select></div>
+    <div class="field full hidden" id="otherWrap"><label for="other">Enter appliance name *</label><input id="other" placeholder="Which appliance?"></div>
+    <div class="field full"><label>Service type *</label><div class="radio-row"><label><input type="radio" name="visit" value="Home visit" checked> Home visit</label><label><input type="radio" name="visit" value="Shop visit"> Shop visit</label></div></div>
+    <div class="field full hidden" id="addressWrap"><label for="address">Home address *</label><textarea id="address" placeholder="House number, street, area and landmark"></textarea></div>
+    <div class="field"><label for="date">Preferred service date *</label><input id="date" type="date" required></div>
+    <div class="field"><label for="problem">Problem description *</label><textarea id="problem" required placeholder="Briefly describe the issue"></textarea></div>
+    <div class="field full"><button class="btn" type="submit">Submit Service Request</button><div class="hint">Online booking is connected to Firebase. Branch notifications and online tracking will be added after secure admin setup.</div></div>
+  </div></form>
+</div></div></section>
+
+<section class="lookup" id="tracking"><div class="wrap"><div class="section-head"><div class="eyebrow">Booking support</div><h2>Track or Manage a Booking</h2><p>Use the booking reference and mobile number created on this browser prototype.</p></div>
+<div class="lookup-grid">
+  <div class="panel"><h3>Track Booking</h3><div class="field"><label for="trackId">Booking reference</label><input id="trackId" placeholder="Example: YSC-ABC123"></div><div class="field" style="margin-top:12px"><label for="trackPhone">Mobile number</label><input id="trackPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div><button class="btn" style="margin-top:15px" id="trackBtn">Find Booking</button><div id="trackResult"></div></div>
+  <div class="panel"><h3>Request Cancellation</h3><p class="hint">Cancellation requests are subject to branch confirmation, especially after a technician has been assigned or started travelling.</p><div class="field"><label for="cancelId">Booking reference</label><input id="cancelId" placeholder="Enter booking reference"></div><div class="field" style="margin-top:12px"><label for="cancelReason">Reason for cancellation</label><select id="cancelReason"><option value="">Select a reason</option><option>Changed my plan</option><option>Appliance started working</option><option>Appointment time not suitable</option><option>Booked by mistake</option><option>Other</option></select></div><button class="btn secondary" style="margin-top:15px" id="cancelBtn">Request Cancellation</button><div id="cancelResult"></div></div>
+</div></div></section>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><strong style="color:#fff">YASEEN SERVICE CENTER</strong><br>Your Appliances. Our Responsibility.</div><div>Rajampeta · Nandulur<br>7993002838 · 7288836319</div><div>© <span id="year"></span> Yaseen Service Center<br><span class="hint">Firebase booking connection added – admin tools and notifications pending.</span></div></div></footer>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBiB8u4w9TwOhzrr5DTvh3FLobxTOCNw_0",
+  authDomain: "yaseen-service-center.firebaseapp.com",
+  projectId: "yaseen-service-center",
+  storageBucket: "yaseen-service-center.firebasestorage.app",
+  messagingSenderId: "388916279015",
+  appId: "1:388916279015:web:70ee20afd24fa6cf119442",
+  measurementId: "G-D7H1V633G7"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const $=id=>document.getElementById(id);
+const KEY='ysc_demo_bookings_v1';
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
+const write=data=>localStorage.setItem(KEY,JSON.stringify(data));
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+$('year').textContent=new Date().getFullYear();
+const today=new Date();const localToday=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$('date').min=localToday;
+function updateVisit(){const home=document.querySelector('input[name="visit"]:checked').value==='Home visit';$('addressWrap').classList.toggle('hidden',!home);$('address').required=home}
+document.querySelectorAll('input[name="visit"]').forEach(x=>x.addEventListener('change',updateVisit));updateVisit();
+$('appliance').addEventListener('change',()=>{$('otherWrap').classList.toggle('hidden',$('appliance').value!=='Other Appliances');$('other').required=$('appliance').value==='Other Appliances'});
+$('bookingForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const submitButton=$('bookingForm').querySelector('button[type="submit"]');
+  submitButton.disabled=true; submitButton.textContent='Submitting...';
+  const visit=document.querySelector('input[name="visit"]:checked').value;
+  const id='YSC-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const data={
+    bookingId:id,
+    name:$('customer').value.trim(),
+    phone:$('phone').value.trim(),
+    branch:$('branch').value,
+    appliance:$('appliance').value==='Other Appliances'?'Other: '+$('other').value.trim():$('appliance').value,
+    visit,
+    address:visit==='Home visit'?$('address').value.trim():'',
+    date:$('date').value,
+    problem:$('problem').value.trim(),
+    status:'Booking Received',
+    createdAt:new Date().toISOString()
+  };
+  if(!/^[6-9][0-9]{9}$/.test(data.phone)){toast('Please enter a valid 10-digit mobile number.');submitButton.disabled=false;submitButton.textContent='Submit Service Request';return}
+  try {
+    await addDoc(collection(db,'bookings'),data);
+    $('bookingForm').reset(); $('otherWrap').classList.add('hidden'); updateVisit();
+    $('trackId').value=id; $('trackPhone').value=data.phone;
+    $('trackResult').innerHTML=`<div class="result"><span class="status">Booking Received</span><h3>Your request was submitted online.</h3><p>Booking reference: <strong>${id}</strong></p><p class="hint">Keep this reference. The branch team still needs to confirm your appointment.</p></div>`;
+    $('trackResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+    toast('Booking submitted to Yaseen Service Center.');
+  } catch(err) {
+    console.error(err);
+    toast('Booking was not submitted. Please check Firebase security rules and internet connection.');
+    alert('Could not submit booking to Firebase. The database security rules may still block public booking submissions. Please contact the site administrator.');
+  } finally { submitButton.disabled=false; submitButton.textContent='Submit Service Request'; }
+});
+$('trackBtn').addEventListener('click',()=>{const b=read().find(x=>x.id.toLowerCase()===$('trackId').value.trim().toLowerCase()&&x.phone===$('trackPhone').value.trim());$('trackResult').innerHTML=b?`<div class="result"><span class="status">${b.status}</span><p><strong>${b.appliance}</strong> · ${b.branch}</p><p>${b.visit} · ${b.date}</p><p class="hint">${b.problem}</p>${b.cancelReason?'<p class="hint">Cancellation request: '+b.cancelReason+'</p>':''}</div>`:'<div class="result">No matching booking found on this browser. Check the reference and mobile number.</div>'});
+$('cancelBtn').addEventListener('click',()=>{const id=$('cancelId').value.trim().toLowerCase(),reason=$('cancelReason').value;const all=read(),i=all.findIndex(x=>x.id.toLowerCase()===id);if(i<0){$('cancelResult').innerHTML='<div class="result">Booking not found on this browser.</div>';return}if(!reason){toast('Please select a cancellation reason.');return}if(all[i].status==='Completed'||all[i].status==='Cancelled'){ $('cancelResult').innerHTML='<div class="result">This booking cannot accept another cancellation request.</div>';return}all[i].status='Cancellation Requested';all[i].cancelReason=reason;write(all);$('cancelResult').innerHTML='<div class="result"><span class="status danger">Cancellation Requested – Demo</span><p>Your request is recorded locally. Branch confirmation is not yet connected.</p></div>';toast('Demo cancellation request saved.')});
+</script>
+</body>
+</html>
