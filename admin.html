@@ -111,7 +111,7 @@ $("loginBtn").addEventListener("click", async () => {
   const password = $("password").value;
 
   if (!email || !password) {
-    showError("Enter your email and password.");
+    showError(error.code + ": " + error.message);
     return;
   }
 
