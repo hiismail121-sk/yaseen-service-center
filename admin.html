@@ -4,65 +4,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YSC Admin Dashboard</title>
+<title>Yaseen Service Center | Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif;padding:18px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h1{color:#f47b20;font-size:23px}
-.panel{background:#202020;padding:18px;border-radius:12px;margin:16px 0}
+body{margin:0;padding:18px;background:#111;color:white;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1,h2{color:#f47b20}
+.panel,.stat,.booking{background:#222;padding:17px;border-radius:12px;margin:14px 0}
 input,select,button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:7px;font-size:15px}
 input,select{background:#333;color:white}
-button{background:#f47b20;color:#111;font-weight:bold;cursor:pointer}
-.logout{width:auto;padding:10px 18px}
+button{background:#f47b20;color:#111;font-weight:bold}
+#logout{width:auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:#292929;padding:15px;border-radius:10px;text-align:center}
+.stat{text-align:center}
 .stat strong{display:block;color:#f47b20;font-size:25px;margin-top:8px}
-.booking{background:#292929;padding:15px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
-.booking h3{color:#f47b20;margin-top:0}
+.booking h3{color:#f47b20}
 .small{color:#bbb;font-size:13px}
-#dashboard,#login{display:none}
-#error{color:#ff7777}
+.error{color:#ff7777;overflow-wrap:anywhere}
+.success{color:#8ee6a0}
+#dashboard{display:none}
 @media(max-width:500px){.stats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>YASEEN SERVICE CENTER</h1>
-  <button class="logout" id="logout" style="display:none">Logout</button>
+<h1>YASEEN SERVICE CENTER</h1>
+<button id="logout" style="display:none">Logout</button>
 </header>
 
 <section id="login" class="panel">
-  <h2>Owner Login</h2>
-  <p class="small">Sign in with your registered owner account.</p>
-  <input id="email" type="email" placeholder="Owner email">
-  <input id="password" type="password" placeholder="Password">
-  <button id="loginBtn">Login</button>
-  <p id="error"></p>
+<h2>Owner Login</h2>
+<p class="small">Sign in with your registered Firebase email.</p>
+<input id="email" type="email" placeholder="Owner email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginMessage" class="error"></p>
 </section>
 
 <section id="dashboard">
-  <h2>Admin Dashboard</h2>
+<h2>Admin Dashboard</h2>
 
-  <div class="stats">
-    <div class="stat">Total Bookings<strong id="total">0</strong></div>
-    <div class="stat">Rajampeta<strong id="raj">0</strong></div>
-    <div class="stat">Nandulur<strong id="nand">0</strong></div>
-  </div>
+<div class="stats">
+<div class="stat">Total Bookings<strong id="total">0</strong></div>
+<div class="stat">Rajampeta<strong id="raj">0</strong></div>
+<div class="stat">Nandulur<strong id="nand">0</strong></div>
+</div>
 
-  <div class="panel">
-    <h3>Manage Bookings</h3>
-    <input id="search" placeholder="Search customer or booking ID">
-    <select id="branch">
-      <option value="All">All Branches</option>
-      <option value="Rajampeta">Rajampeta</option>
-      <option value="Nandulur">Nandulur</option>
-    </select>
-    <button id="refresh">Refresh Bookings</button>
-    <p id="message" class="small"></p>
-    <div id="records"></div>
-  </div>
+<div class="panel">
+<h2>Manage Bookings</h2>
+<input id="search" placeholder="Search customer or Booking ID">
+<select id="branch">
+<option value="All">All Branches</option>
+<option value="Rajampeta">Rajampeta</option>
+<option value="Nandulur">Nandulur</option>
+</select>
+<button id="refresh">Refresh Bookings</button>
+<p id="message" class="small"></p>
+<div id="records"></div>
+</div>
 </section>
 
 <script type="module">
@@ -70,26 +70,28 @@ import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-  getFirestore,
-  collection,
-  getDocs
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+ getFirestore,
+ collection,
+ getDocs
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBiB8u4w9TwOhzrr5DTvh3FLobxTOCNw0",
-  authDomain: "yaseen-service-center.firebaseapp.com",
-  projectId: "yaseen-service-center",
-  storageBucket: "yaseen-service-center.firebasestorage.app",
-  messagingSenderId: "388916279015",
-  appId: "1:388916279015:web:70ee20afd24fa6cf119442",
-  measurementId: "G-D7H1V633G7"
+ apiKey: "AIzaSyBiB8u4w9TwOhzrr5DTvh3FLobxTOCNw0",
+ authDomain: "yaseen-service-center.firebaseapp.com",
+ projectId: "yaseen-service-center",
+ storageBucket: "yaseen-service-center.firebasestorage.app",
+ messagingSenderId: "388916279015",
+ appId: "1:388916279015:web:70ee20afd24fa6cf119442",
+ measurementId: "G-D7H1V633G7"
 };
 
 const OWNER_UID = "wAJhl1nRbYVYuYVhIQ3jSoCdVkR2";
@@ -101,110 +103,122 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let bookings = [];
 
-function showError(message) {
-  $("error").textContent = message;
-}
-
 $("loginBtn").addEventListener("click", async () => {
-  showError("");
-  const email = $("email").value.trim();
-  const password = $("password").value;
+ const email = $("email").value.trim();
+ const password = $("password").value;
 
-  if (!email || !password) {
-    showError(error.code + ": " + error.message);
-    return;
-  }
+ $("loginMessage").textContent = "";
 
-  $("loginBtn").disabled = true;
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showError("Login failed. Check your email and password.");
-  } finally {
-    $("loginBtn").disabled = false;
-  }
+ if (!email || !password) {
+  $("loginMessage").textContent =
+   "Please enter your email and password.";
+  return;
+ }
+
+ $("loginBtn").disabled = true;
+ $("loginBtn").textContent = "Signing in...";
+
+ try {
+  await signInWithEmailAndPassword(auth, email, password);
+ } catch (error) {
+  $("loginMessage").textContent =
+   error.code + ": " + error.message;
+ } finally {
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "Login";
+ }
 });
 
-$("logout").addEventListener("click", () => signOut(auth));
+$("logout").addEventListener("click", async () => {
+ await signOut(auth);
+});
 
 onAuthStateChanged(auth, async user => {
-  $("login").style.display = "none";
-  $("dashboard").style.display = "none";
-  $("logout").style.display = "none";
+ $("login").style.display = "none";
+ $("dashboard").style.display = "none";
+ $("logout").style.display = "none";
 
-  if (!user) {
-    $("login").style.display = "block";
-    return;
-  }
+ if (!user) {
+  $("login").style.display = "block";
+  return;
+ }
 
-  if (user.uid !== OWNER_UID) {
-    showError("This account is not authorised as the owner.");
-    await signOut(auth);
-    $("login").style.display = "block";
-    return;
-  }
+ if (user.uid !== OWNER_UID) {
+  $("login").style.display = "block";
+  $("loginMessage").textContent =
+   "This account UID is not the configured owner UID.";
+  await signOut(auth);
+  return;
+ }
 
-  $("dashboard").style.display = "block";
-  $("logout").style.display = "block";
-  await loadBookings();
+ $("dashboard").style.display = "block";
+ $("logout").style.display = "block";
+ $("message").textContent = "Owner signed in. Loading bookings...";
+ await loadBookings();
 });
 
 async function loadBookings() {
-  $("message").textContent = "Loading bookings...";
-  try {
-    const snapshot = await getDocs(collection(db, "bookings"));
-    bookings = snapshot.docs.map(doc => doc.data());
+ try {
+  const snapshot = await getDocs(collection(db, "bookings"));
+  bookings = snapshot.docs.map(doc => doc.data());
 
-    $("total").textContent = bookings.length;
-    $("raj").textContent =
-      bookings.filter(b => b.branch === "Rajampeta").length;
-    $("nand").textContent =
-      bookings.filter(b => b.branch === "Nandulur").length;
+  $("total").textContent = bookings.length;
+  $("raj").textContent =
+   bookings.filter(b => b.branch === "Rajampeta").length;
+  $("nand").textContent =
+   bookings.filter(b => b.branch === "Nandulur").length;
 
-    $("message").textContent = "Bookings loaded successfully.";
-    renderBookings();
-  } catch (error) {
-    $("message").textContent =
-      "Could not load bookings. Check Firestore security rules.";
-    console.error(error);
-  }
+  $("message").textContent = "Bookings loaded successfully.";
+  renderBookings();
+
+ } catch (error) {
+  $("message").textContent =
+   error.code + ": " + error.message +
+   " Check Firestore security rules.";
+ }
 }
 
 function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
-  })[char]);
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
 }
 
 function renderBookings() {
-  const term = $("search").value.toLowerCase().trim();
-  const branch = $("branch").value;
+ const term = $("search").value.toLowerCase().trim();
+ const branch = $("branch").value;
 
-  const filtered = bookings.filter(b => {
-    const matchesBranch = branch === "All" || b.branch === branch;
-    const matchesSearch =
-      String(b.name || "").toLowerCase().includes(term) ||
-      String(b.bookingId || "").toLowerCase().includes(term);
-    return matchesBranch && matchesSearch;
-  });
+ const filtered = bookings.filter(b => {
+  const branchMatch =
+   branch === "All" || b.branch === branch;
 
-  $("records").innerHTML = filtered.length
-    ? filtered.map(b => `
-      <article class="booking">
-        <h3>${safe(b.name)}</h3>
-        <p><b>Booking ID:</b> ${safe(b.bookingId)}</p>
-        <p><b>Phone:</b> ${safe(b.phone)}</p>
-        <p><b>Branch:</b> ${safe(b.branch)}</p>
-        <p><b>Appliance:</b> ${safe(b.appliance)}</p>
-        <p><b>Visit:</b> ${safe(b.visit)}</p>
-        <p><b>Address:</b> ${safe(b.address)}</p>
-        <p><b>Date:</b> ${safe(b.date)}</p>
-        <p><b>Problem:</b> ${safe(b.problem)}</p>
-        <p><b>Status:</b> ${safe(b.status)}</p>
-      </article>
-    `).join("")
-    : "<p>No matching bookings found.</p>";
+  const searchMatch =
+   String(b.name || "").toLowerCase().includes(term) ||
+   String(b.bookingId || "").toLowerCase().includes(term);
+
+  return branchMatch && searchMatch;
+ });
+
+ $("records").innerHTML = filtered.length
+  ? filtered.map(b => `
+   <div class="booking">
+    <h3>${safe(b.name)}</h3>
+    <p><b>Booking ID:</b> ${safe(b.bookingId)}</p>
+    <p><b>Phone:</b> ${safe(b.phone)}</p>
+    <p><b>Branch:</b> ${safe(b.branch)}</p>
+    <p><b>Appliance:</b> ${safe(b.appliance)}</p>
+    <p><b>Visit:</b> ${safe(b.visit)}</p>
+    <p><b>Address:</b> ${safe(b.address)}</p>
+    <p><b>Date:</b> ${safe(b.date)}</p>
+    <p><b>Problem:</b> ${safe(b.problem)}</p>
+    <p><b>Status:</b> ${safe(b.status)}</p>
+   </div>
+  `).join("")
+  : "<p>No matching bookings found.</p>";
 }
 
 $("search").addEventListener("input", renderBookings);
