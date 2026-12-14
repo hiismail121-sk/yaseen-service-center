@@ -5,53 +5,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yaseen Service Center | Admin</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px;background:#111;color:white;
- font-family:Arial,sans-serif
-}
-header{
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap
-}
+body{margin:0;padding:18px;background:#111;color:white;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
 h1,h2{color:#f47b20}
-.panel,.stat,.booking{
- background:#222;padding:17px;
- border-radius:12px;margin:14px 0
-}
-input,select,button{
- width:100%;padding:13px;margin:8px 0;
- border:0;border-radius:7px;font-size:15px
-}
+.panel,.stat,.booking{background:#222;padding:17px;border-radius:12px;margin:14px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:7px;font-size:15px}
 input,select{background:#333;color:white}
-button{
- background:#f47b20;color:#111;font-weight:bold;
- cursor:pointer
-}
+button{background:#f47b20;color:#111;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6}
 #logout{width:auto}
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:10px
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{text-align:center}
-.stat strong{
- display:block;color:#f47b20;
- font-size:25px;margin-top:8px
-}
+.stat strong{display:block;color:#f47b20;font-size:25px;margin-top:8px}
 .booking h3{color:#f47b20}
 .small{color:#bbb;font-size:13px}
 .error{color:#ff7777;overflow-wrap:anywhere}
 .success{color:#8ee6a0}
 #dashboard{display:none}
-@media(max-width:500px){
- .stats{grid-template-columns:1fr}
-}
+.hidden{display:none}
+@media(max-width:500px){.stats{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -61,77 +37,66 @@ button:disabled{opacity:.6}
 
 <section id="login" class="panel">
 <h2>Owner Login</h2>
-<p class="small">Sign in with your registered Firebase email.</p>
 
+<button id="emailMode">Email Login</button>
+<button id="phoneMode">Phone OTP Login</button>
+
+<div id="emailSection">
+<p class="small">Sign in with your registered Firebase email.</p>
 <input id="email" type="email" placeholder="Owner email">
 <input id="password" type="password" placeholder="Password">
-
 <button id="loginBtn">Login</button>
+</div>
+
+<div id="phoneSection" class="hidden">
+<p class="small">Enter your registered owner phone number.</p>
+<input id="phone" type="tel" value="+917993002838" placeholder="+91XXXXXXXXXX">
+<div id="recaptcha-container"></div>
+<button id="sendOtp">Send OTP</button>
+<input id="otp" inputmode="numeric" placeholder="Enter verification code">
+<button id="verifyOtp">Verify OTP</button>
+</div>
+
 <p id="loginMessage" class="error"></p>
 </section>
 
 <section id="dashboard">
-
 <h2>Admin Dashboard</h2>
 
 <div class="stats">
-<div class="stat">
-Total Bookings
-<strong id="total">0</strong>
-</div>
-
-<div class="stat">
-Rajampeta
-<strong id="raj">0</strong>
-</div>
-
-<div class="stat">
-Nandulur
-<strong id="nand">0</strong>
-</div>
+<div class="stat">Total Bookings<strong id="total">0</strong></div>
+<div class="stat">Rajampeta<strong id="raj">0</strong></div>
+<div class="stat">Nandulur<strong id="nand">0</strong></div>
 </div>
 
 <div class="panel">
 <h2>Manage Bookings</h2>
-
 <input id="search" placeholder="Search customer or Booking ID">
-
 <select id="branch">
 <option value="All">All Branches</option>
 <option value="Rajampeta">Rajampeta</option>
 <option value="Nandulur">Nandulur</option>
 </select>
-
 <button id="refresh">Refresh Bookings</button>
-
 <p id="message" class="small"></p>
 <div id="records"></div>
 </div>
-
 </section>
 
 <script type="module">
-
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
-}
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+ getAuth, signInWithEmailAndPassword, onAuthStateChanged,
+ signOut, RecaptchaVerifier, signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
- getFirestore,
- collection,
- getDocs
-}
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+ getFirestore, collection, getDocs
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* FIREBASE CONFIGURATION */
-
 const firebaseConfig = {
  apiKey: "AIzaSyBiB8u4w9Tw0hzrr5DTvh3FLobxTOCNw_0",
  authDomain: "yaseen-service-center.firebaseapp.com",
@@ -142,68 +107,129 @@ const firebaseConfig = {
  measurementId: "G-D7H1V633G7"
 };
 
-/* OWNER ACCOUNT UID */
-
-const OWNER_UID = "tVzGBNjA4mQUBFKSLMgmDrjlxMp2";
+/* AUTHORISED OWNER ACCOUNTS */
+const OWNER_UIDS = [
+ "tVzGBNjA4mQUBFKSLMgmDrjlxMp2"
+ // Add the verified phone account UID here after testing.
+];
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-console.log("Firebase initialized successfully");
-
 const $ = id => document.getElementById(id);
 
 let bookings = [];
+let confirmationResult = null;
+let recaptchaVerifier = null;
 
-/* LOGIN */
+$("emailMode").onclick = () => {
+ $("emailSection").classList.remove("hidden");
+ $("phoneSection").classList.add("hidden");
+ $("loginMessage").textContent = "";
+};
 
-$("loginBtn").addEventListener("click", async () => {
+$("phoneMode").onclick = () => {
+ $("phoneSection").classList.remove("hidden");
+ $("emailSection").classList.add("hidden");
+ $("loginMessage").textContent = "";
+};
 
- const email = $("email").value.trim();
- const password = $("password").value;
+/* EMAIL LOGIN */
+$("loginBtn").onclick = async () => {
+ $("loginMessage").textContent = "";
+ try {
+  await signInWithEmailAndPassword(
+   auth, $("email").value.trim(), $("password").value
+  );
+ } catch(error) {
+  $("loginMessage").textContent =
+   error.code + ": " + error.message;
+ }
+};
 
+/* PREPARE RECAPTCHA */
+async function prepareRecaptcha() {
+ if (recaptchaVerifier) return;
+
+ recaptchaVerifier = new RecaptchaVerifier(
+  auth,
+  "recaptcha-container",
+  {size:"normal"}
+ );
+
+ await recaptchaVerifier.render();
+}
+
+/* SEND PHONE OTP */
+$("sendOtp").onclick = async () => {
+ const phone = $("phone").value.trim();
  $("loginMessage").textContent = "";
 
- if (!email || !password) {
+ if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
   $("loginMessage").textContent =
-   "Please enter your email and password.";
+   "Enter phone number with country code, e.g. +91...";
   return;
  }
 
- $("loginBtn").disabled = true;
- $("loginBtn").textContent = "Signing in...";
+ $("sendOtp").disabled = true;
 
  try {
-  await signInWithEmailAndPassword(auth,email,password);
+  await prepareRecaptcha();
+  confirmationResult =
+   await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
 
+  $("loginMessage").textContent =
+   "Verification code sent. Enter it below.";
+  $("loginMessage").className = "success";
  } catch(error) {
-
+  $("loginMessage").className = "error";
   $("loginMessage").textContent =
    error.code + ": " + error.message;
 
+  if (recaptchaVerifier) {
+   await recaptchaVerifier.clear();
+   recaptchaVerifier = null;
+  }
  } finally {
+  $("sendOtp").disabled = false;
+ }
+};
 
-  $("loginBtn").disabled = false;
-  $("loginBtn").textContent = "Login";
-
+/* VERIFY PHONE OTP */
+$("verifyOtp").onclick = async () => {
+ if (!confirmationResult) {
+  $("loginMessage").textContent = "Please request an OTP first.";
+  return;
  }
 
-});
+ try {
+  const code = $("otp").value.trim();
+  if (!code) throw new Error("Enter the verification code.");
+
+  const result = await confirmationResult.confirm(code);
+
+  $("loginMessage").className = "success";
+  $("loginMessage").textContent =
+   "Phone verified. Your Firebase user UID is: " + result.user.uid +
+   ". If this is a new account, the owner must authorise this UID in the code before dashboard access.";
+ } catch(error) {
+  $("loginMessage").className = "error";
+  $("loginMessage").textContent =
+   error.code + ": " + error.message;
+ }
+};
 
 /* LOGOUT */
-
-$("logout").addEventListener("click", async () => {
+$("logout").onclick = async () => {
  try {
   await signOut(auth);
  } catch(error) {
   $("message").textContent = error.message;
  }
-});
+};
 
-/* AUTHENTICATION CHECK */
-
+/* AUTH CHECK */
 onAuthStateChanged(auth, async user => {
-
  $("login").style.display = "none";
  $("dashboard").style.display = "none";
  $("logout").style.display = "none";
@@ -213,103 +239,66 @@ onAuthStateChanged(auth, async user => {
   return;
  }
 
- if (user.uid !== OWNER_UID) {
-
+ if (!OWNER_UIDS.includes(user.uid)) {
   $("login").style.display = "block";
-
+  $("loginMessage").className = "error";
   $("loginMessage").textContent =
-   "This account is not the configured owner account.";
-
-  await signOut(auth);
+   "This account is not authorised. Its UID is: " + user.uid +
+   ". Do not share this UID publicly. Add it to the owner allowlist only after verifying the account.";
   return;
  }
 
  $("dashboard").style.display = "block";
  $("logout").style.display = "block";
-
- $("message").textContent =
-  "Owner signed in. Loading bookings...";
-
+ $("message").textContent = "Owner signed in. Loading bookings...";
  await loadBookings();
-
 });
 
 /* LOAD BOOKINGS */
-
 async function loadBookings() {
-
  try {
-
-  const snapshot =
-   await getDocs(collection(db,"bookings"));
-
+  const snapshot = await getDocs(collection(db,"bookings"));
   bookings = snapshot.docs.map(doc => doc.data());
 
   $("total").textContent = bookings.length;
-
   $("raj").textContent =
    bookings.filter(b => b.branch === "Rajampeta").length;
-
   $("nand").textContent =
    bookings.filter(b => b.branch === "Nandulur").length;
 
-  $("message").textContent =
-   "Bookings loaded successfully.";
-
+  $("message").textContent = "Bookings loaded successfully.";
   renderBookings();
-
  } catch(error) {
-
   $("message").textContent =
    error.code + ": " + error.message +
-   " Check Firestore security rules.";
-
+   " Firestore owner read rules may need updating securely.";
  }
-
 }
 
-/* SAFE TEXT DISPLAY */
-
+/* SAFE TEXT */
 function safe(value) {
-
  return String(value ?? "").replace(/[&<>"']/g,c => ({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
-
 }
 
 /* DISPLAY BOOKINGS */
-
 function renderBookings() {
-
  const term = $("search").value.toLowerCase().trim();
  const branch = $("branch").value;
 
  const filtered = bookings.filter(b => {
-
-  const branchMatch =
-   branch === "All" || b.branch === branch;
-
+  const branchMatch = branch === "All" || b.branch === branch;
   const searchMatch =
    String(b.name || "").toLowerCase().includes(term) ||
    String(b.bookingId || "").toLowerCase().includes(term);
-
   return branchMatch && searchMatch;
-
  });
 
  $("records").innerHTML = filtered.length
-
  ? filtered.map(b => `
-
   <div class="booking">
-
    <h3>${safe(b.name)}</h3>
-
    <p><b>Booking ID:</b> ${safe(b.bookingId)}</p>
    <p><b>Phone:</b> ${safe(b.phone)}</p>
    <p><b>Branch:</b> ${safe(b.branch)}</p>
@@ -319,24 +308,14 @@ function renderBookings() {
    <p><b>Date:</b> ${safe(b.date)}</p>
    <p><b>Problem:</b> ${safe(b.problem)}</p>
    <p><b>Status:</b> ${safe(b.status)}</p>
-
   </div>
-
  `).join("")
-
  : "<p>No matching bookings found.</p>";
-
 }
 
-/* SEARCH AND FILTER */
-
 $("search").addEventListener("input",renderBookings);
-
 $("branch").addEventListener("change",renderBookings);
-
 $("refresh").addEventListener("click",loadBookings);
-
 </script>
-
 </body>
 </html>
